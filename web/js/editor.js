@@ -6,7 +6,7 @@ const Editor = (() => {
   const TOOLS = [["move", "mouse-pointer-2", "Mover / apagar marcação (V)"], ["arrow", "move-up-right", "Seta (A)"], ["rect", "square-dashed", "Retângulo (R)"], ["pen", "pen-line", "Caneta (P)"],
     ["mark", "highlighter", "Marca-texto (M)"], ["text", "type", "Texto (T)"], ["step", "hash", "Números (N)"], ["blur", "eye-off", "Esconder (desfoque) (B)"], ["crop", "crop", "Cortar (C)"]];
   const KEYS = { v: "move", a: "arrow", r: "rect", p: "pen", m: "mark", t: "text", n: "step", b: "blur", c: "crop" };
-  const COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#22d3ee", "#ff2a2a", "#ffffff", "#111111"];
+  const COLORS = ["#ef4444", "#f59e0b", "#22c55e", "#22d3ee", "#ec4899", "#ffffff", "#111111"];
   const SIZES = [[2, "Fino"], [4, "Médio"], [8, "Grosso"]];
   const cv = $("#cv"), g = cv.getContext("2d"), stage = $("#stage"), ti = $("#textIn");
   let img = null, item = null, marks = [], redo = [], tool = "arrow", color = COLORS[0], size = 4, crop = null;
@@ -47,13 +47,13 @@ const Editor = (() => {
       c.beginPath(); m.pts.forEach((p, k) => (k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke();
     } else if (m.t === "text") {
       c.font = `700 ${m.w * 6 + 10}px "Segoe UI", system-ui, sans-serif`; c.textBaseline = "top"; c.fillStyle = m.c;
-      c.lineWidth = Math.max(2, (m.w * 6 + 10) / 7); c.strokeStyle = m.c === "#111111" ? "#ffffff" : "#000000"; c.lineJoin = "round";
+      c.lineWidth = Math.max(2, (m.w * 6 + 10) / 7); c.strokeStyle = m.c === "#0c0c1a" ? "#ffffff" : "#000000"; c.lineJoin = "round";
       m.text.split("\n").forEach((ln, k) => { const y = m.a.y + k * (m.w * 6 + 10) * 1.2; c.strokeText(ln, m.a.x, y); c.fillText(ln, m.a.x, y); });
     } else if (m.t === "step") {
       const r = 10 + m.w * 3;
       c.fillStyle = m.c; c.beginPath(); c.arc(m.a.x, m.a.y, r, 0, Math.PI * 2); c.fill();
       c.lineWidth = 2; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke();
-      c.fillStyle = m.c === "#ffffff" ? "#111" : "#fff"; c.font = `800 ${Math.round(r * 1.15)}px "Segoe UI", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(m.n), m.a.x, m.a.y + 1);
+      c.fillStyle = m.c === "#ffffff" ? "#0c0c1a" : "#fff"; c.font = `800 ${Math.round(r * 1.15)}px "Segoe UI", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(m.n), m.a.x, m.a.y + 1);
     } else if (m.t === "blur") pixelate(c, m, source);
     if (i === sel) { const b = bounds(m); c.setLineDash([6, 4]); c.lineWidth = 1.5 / (c === g ? view.k : 1); c.strokeStyle = "#22d3ee"; c.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12); }
     c.restore();
