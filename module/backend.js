@@ -6,6 +6,7 @@
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
+const { readJson, writeJson } = require("./safe-file");
 
 // Pastas do usuário: no Linux seguem o idioma do sistema (~/Imagens, ~/Músicas...) pelo user-dirs.dirs.
 // Se a pasta em inglês já existe (sistema em inglês ou dados de antes), continua nela.
@@ -37,11 +38,10 @@ const stamp = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"
 
 exports.activate = (ctx) => {
   const PREFS = path.join(ctx.dataDir, "prefs.json"), LIST = path.join(ctx.dataDir, "capturas.json"), TMP = path.join(ctx.dataDir, "tmp");
-  const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
   let prefs = merge(DEFAULTS, readJson(PREFS, {}));
-  const savePrefs = () => fs.writeFileSync(PREFS, JSON.stringify(prefs, null, 1));
+  const savePrefs = () => writeJson(PREFS, prefs, 1);
   let items = readJson(LIST, []); // { id, type: "shot"|"video", file, at, w, h, seconds, size, thumb }
-  const saveList = () => { fs.writeFileSync(LIST, JSON.stringify(items)); ctx.emit("items", publicItems()); syncHub(); };
+  const saveList = () => { writeJson(LIST, items); ctx.emit("items", publicItems()); syncHub(); };
 
   // ---------------------------------------------------------------- Mídia do Hub (no Hub antigo, ctx.host.library não existe)
   const hubLib = ctx.host.library || null;
@@ -103,8 +103,8 @@ exports.activate = (ctx) => {
     if (r) { start = r[1] ? Number(r[1]) : Math.max(0, st.size - Number(r[2])); end = r[1] && r[2] ? Math.min(Number(r[2]), st.size - 1) : st.size - 1; code = 206; head["Content-Range"] = `bytes ${start}-${end}/${st.size}`; }
     head["Content-Length"] = Math.max(0, end - start + 1);
     res.writeHead(code, head);
-    if (req.method === "HEAD") return res.end();
-    const s = fs.createReadStream(file, { start, end }); s.pipe(res); res.on("close", () => s.destroy());
+    if (req.method === "HEAD" || start > end) return res.end();
+    const s = fs.createReadStream(file, { start, end }); s.on("error", () => res.destroy()); s.pipe(res); res.on("close", () => s.destroy());
   });
   const ready = new Promise((r) => server.listen(0, "127.0.0.1", () => { base = `http://127.0.0.1:${server.address().port}/f/${token}`; r(); }));
   ctx.onStop(() => server.close());
