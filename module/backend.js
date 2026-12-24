@@ -156,6 +156,8 @@ exports.activate = (ctx) => {
   // área: tira o print do monitor do mouse e abre por cima uma janela (do tamanho do monitor) para escolher a área
   let region = null;
   async function shotRegion() {
+    // a janela de escolher a área fechou sem responder (Alt+F4, tela travada): não deixa o atalho morto
+    if (busy && region && Date.now() - region.at > 3000) { const s = await ctx.host.windowState("selector").catch(() => null); if (!s || !s.visible) { region = null; busy = false; } }
     if (busy) return; busy = true;
     try {
       const disp = (await ctx.host.displays()).find((d) => d.underCursor) || (await ctx.host.displays())[0];
@@ -163,13 +165,13 @@ exports.activate = (ctx) => {
       if (!b64) throw new Error("Não deu para capturar a tela");
       const file = path.join(TMP, `tela-${Date.now()}.png`);
       fs.writeFileSync(file, Buffer.from(b64, "base64"));
-      region = { file, disp };
+      region = { file, disp, at: Date.now() };
       await ctx.host.openWindow("selector", { file: "web/selector.html", frame: false, transparent: false, resizable: false, alwaysOnTop: true, topLevel: "screen-saver", skipTaskbar: true,
         fullscreenable: false, maximizable: false, minimizable: false, hasShadow: false, backgroundColor: "#000000", title: "Captura", x: disp.bounds.x, y: disp.bounds.y, width: disp.bounds.width, height: disp.bounds.height });
       await ctx.host.setWindowBounds("selector", disp.bounds);
       ctx.host.sendToWindow("selector", "start", { src: url(file), scale: disp.scaleFactor, w: Math.round(disp.bounds.width * disp.scaleFactor), h: Math.round(disp.bounds.height * disp.scaleFactor) }).catch(() => {});
       await ctx.host.showWindow("selector", { focus: true });
-    } catch (e) { busy = false; throw e; }
+    } catch (e) { region = null; busy = false; throw e; }
   }
   ctx.handle("selector-ready", () => (region ? { src: url(region.file), scale: region.disp.scaleFactor } : null));
   ctx.handle("selector-done", async (pngBytes, w, h) => {
@@ -224,15 +226,24 @@ exports.activate = (ctx) => {
     const file = freeName(prefs.videosDir, `Gravação ${stamp()}`, "mp4");
     rec = { file, fd: fs.openSync(file, "w"), since: null, paused: false, bytes: 0, opts: r };
     gameNow().then((g) => { if (rec && rec.file === file) rec.game = g; }).catch(() => {});
+    try { await openRecorder(r); }
+    catch (e) { // a barrinha não abriu: solta o arquivo para dar para gravar de novo
+      const x = rec; rec = null;
+      if (x) { try { fs.closeSync(x.fd); fs.rmSync(x.file, { force: true }); } catch { /* em uso */ } }
+      ctx.emit("rec", recState());
+      throw e;
+    }
+    ctx.host.keepAlive(true, "gravando a tela").catch(() => {});
+    ctx.emit("rec", recState());
+    return file;
+  }
+  async function openRecorder(r) {
     await ctx.host.openWindow("recorder", { file: "web/recorder.html", width: 340, height: 56, frame: false, transparent: true, resizable: false, alwaysOnTop: true, topLevel: "screen-saver",
       skipTaskbar: true, focusable: true, hasShadow: false, contentProtection: true, title: "Gravador · Captura", fullscreenable: false, maximizable: false, minimizable: false });
     const disp = (await ctx.host.displays()).find((d) => d.underCursor) || (await ctx.host.displays())[0];
     await ctx.host.setWindowBounds("recorder", { x: Math.round(disp.workArea.x + disp.workArea.width / 2 - 170), y: disp.workArea.y + 12, width: 340, height: 56 });
     ctx.host.sendToWindow("recorder", "start", { ...r }).catch(() => {});
     await ctx.host.showWindow("recorder", { focus: false });
-    ctx.host.keepAlive(true, "gravando a tela").catch(() => {});
-    ctx.emit("rec", recState());
-    return file;
   }
   const recState = () => (rec ? { on: true, since: rec.since, paused: rec.paused, file: rec.file, bytes: rec.bytes } : { on: false });
   ctx.handle("recorder-ready", () => (rec ? { ...rec.opts } : null));
