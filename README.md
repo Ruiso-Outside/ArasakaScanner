@@ -1,4 +1,4 @@
-# Instante
+# Captura
 
 > Antes chamado **Piphin Captura**. Os arquivos, pastas e dados continuam com o nome antigo.
 
@@ -28,12 +28,12 @@ Print de tela prático, com editor, e gravador de tela em MP4 com som. Módulo d
 ## Galeria e IA
 
 - **Galeria**: prints e gravações, para editar, assistir, copiar, mostrar na pasta, salvar como e apagar.
-- **IA**: com o Oráculo, a IA tira um print, começa e para a gravação (com a sua confirmação) e lista as capturas.
+- **IA**: com a IA local, a IA tira um print, começa e para a gravação (com a sua confirmação) e lista as capturas.
 
 ## Mídia do Hub
 Com a Central 1.7.0 ou mais novo:
-- Prints e gravações entram na **Mídia** do Hub. Se um jogo estiver aberto (pelo Recreio), levam o nome dele, e o Recreio mostra os prints e gravações na página do jogo.
-- No menu de cada captura: **Editar no Ateliê** (prints) e **Editar na Película** (gravações).
+- Prints e gravações entram na **Mídia** do Hub. Se um jogo estiver aberto (pelo Jogos), levam o nome dele, e o Jogos mostra os prints e gravações na página do jogo.
+- No menu de cada captura: **Editar no Imagens** (prints) e **Editar no Vídeo** (gravações).
 
 ## Estrutura
 

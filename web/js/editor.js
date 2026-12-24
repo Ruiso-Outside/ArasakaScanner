@@ -47,13 +47,13 @@ const Editor = (() => {
       c.beginPath(); m.pts.forEach((p, k) => (k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.stroke();
     } else if (m.t === "text") {
       c.font = `700 ${m.w * 6 + 10}px "Segoe UI", system-ui, sans-serif`; c.textBaseline = "top"; c.fillStyle = m.c;
-      c.lineWidth = Math.max(2, (m.w * 6 + 10) / 7); c.strokeStyle = m.c === "#0e2934" ? "#ffffff" : "#000000"; c.lineJoin = "round";
+      c.lineWidth = Math.max(2, (m.w * 6 + 10) / 7); c.strokeStyle = m.c === "#0c0c1a" ? "#ffffff" : "#000000"; c.lineJoin = "round";
       m.text.split("\n").forEach((ln, k) => { const y = m.a.y + k * (m.w * 6 + 10) * 1.2; c.strokeText(ln, m.a.x, y); c.fillText(ln, m.a.x, y); });
     } else if (m.t === "step") {
       const r = 10 + m.w * 3;
       c.fillStyle = m.c; c.beginPath(); c.arc(m.a.x, m.a.y, r, 0, Math.PI * 2); c.fill();
       c.lineWidth = 2; c.strokeStyle = "rgba(255,255,255,.9)"; c.stroke();
-      c.fillStyle = m.c === "#ffffff" ? "#0e2934" : "#fff"; c.font = `800 ${Math.round(r * 1.15)}px "Segoe UI", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(m.n), m.a.x, m.a.y + 1);
+      c.fillStyle = m.c === "#ffffff" ? "#0c0c1a" : "#fff"; c.font = `800 ${Math.round(r * 1.15)}px "Segoe UI", sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(m.n), m.a.x, m.a.y + 1);
     } else if (m.t === "blur") pixelate(c, m, source);
     if (i === sel) { const b = bounds(m); c.setLineDash([6, 4]); c.lineWidth = 1.5 / (c === g ? view.k : 1); c.strokeStyle = "#22d3ee"; c.strokeRect(b.x - 6, b.y - 6, b.w + 12, b.h + 12); }
     c.restore();
